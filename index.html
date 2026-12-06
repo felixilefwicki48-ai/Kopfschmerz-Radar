@@ -51,6 +51,8 @@
         margin-top: 14px; font-family: inherit;
       }
       button.primary:active { background: #1d4ed8; }
+      button.primary.sick { background: #7c3aed; }
+      button.primary.sick:active { background: #6d28d9; }
       button.ghost {
         background: #1b1f24; color: #d1d5db; border: 1px solid #4b5563; border-radius: 9px;
         padding: 8px 12px; font-size: 0.82rem; cursor: pointer; font-family: inherit;
@@ -68,11 +70,13 @@
       .badge.s1 { background: #dcfce7; color: #15803d; }
       .badge.s2 { background: #fef3c7; color: #b45309; }
       .badge.s3 { background: #fee2e2; color: #b91c1c; }
+      .badge.sick { background: #ede9fe; color: #6d28d9; }
       .del { background: none; border: none; color: #6b7280; cursor: pointer; font-size: 1rem; padding: 4px; }
       .del:hover { color: #ef4444; }
       .del.edit-btn { color: #60a5fa; padding: 4px 6px; }
       .del.edit-btn:hover { color: #93c5fd; }
       .entry.edit-active { border: 2px solid #2563eb; background: #16233c; }
+      .entry.sick-edit-active { border: 2px solid #7c3aed; background: #231a36; }
       button.primary.editMode { background: #16a34a; }
       .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
       @media (max-width: 480px) { .risk-grid { grid-template-columns: 1fr; } }
@@ -94,12 +98,45 @@
       .loc-row input { flex: 1; }
       svg text { font-family: inherit; }
       .empty { color: #8b93a1; font-size: 0.85rem; text-align: center; padding: 14px 0; }
+
+      /* ---------- Krankheitstage (Aufklappmenü) ---------- */
+      details.fold > summary {
+        list-style: none; cursor: pointer; display: flex; align-items: center;
+        justify-content: space-between; gap: 10px; user-select: none;
+      }
+      details.fold > summary::-webkit-details-marker { display: none; }
+      details.fold > summary h2 { margin: 0; }
+      details.fold[open] > summary { margin-bottom: 6px; }
+      .sum-right { display: flex; align-items: center; gap: 8px; color: #9ca3af; font-size: 0.8rem; }
+      .sum-arrow { display: inline-block; transition: transform 0.2s; font-size: 0.9rem; }
+      details.fold[open] .sum-arrow { transform: rotate(90deg); }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        padding: 8px 12px; border: 2px solid #4b5563; border-radius: 999px; background: #1b1f24;
+        color: #e5e7eb; font-size: 0.85rem; cursor: pointer; font-family: inherit;
+      }
+      .chip.active { border-color: #a855f7; background: #2a1838; color: #f3e8ff; }
+      .date-row { display: flex; gap: 8px; align-items: stretch; }
+      .date-row input { flex: 1; }
+      .compare {
+        background: #1b1f24; border-radius: 10px; padding: 10px 12px; font-size: 0.82rem;
+        color: #cbd5e1; margin-top: 14px;
+      }
+      .compare b { color: #e9d5ff; }
+      .episode-head {
+        margin-top: 16px; font-size: 0.82rem; font-weight: 700; color: #c4b5fd;
+        border-bottom: 1px solid #3a4150; padding-bottom: 4px;
+      }
+      .tag-src {
+        font-size: 0.66rem; color: #8b93a1; border: 1px solid #4b5563; border-radius: 6px;
+        padding: 0 5px; margin-left: 6px; font-weight: 500; vertical-align: middle;
+      }
     </style>
   </head>
   <body>
     <header>
       <h1>📡 Kopfschmerz-Radar</h1>
-      <p>Kopfschmerzen dokumentieren · Risiko per Luftdruck-Prognose</p>
+      <p>Kopfschmerzen dokumentieren · Krankheitstage · Risiko per Luftdruck-Prognose</p>
     </header>
     <main>
       <!-- PROGNOSE -->
@@ -146,7 +183,7 @@
             <label for="from">Zeitraum von</label>
             <select id="from">
               <option>nachts</option><option selected>morgens</option><option>vormittags</option>
-              <option>mittags</option><option selected>nachmittags</option><option>abends</option>
+              <option>mittags</option><option>nachmittags</option><option>abends</option>
             </select>
           </div>
           <div>
@@ -164,10 +201,10 @@
           <button type="button" class="sev-btn" data-sev="3">3 · stark</button>
         </div>
         <label for="reason">Möglicher Grund (optional)</label>
-        <input id="reason" type="text" placeholder="z. B. Stress, Schlafmangel, Erkältung, Wetterumschwung …" />
+        <input id="reason" type="text" placeholder="z. B. Stress, Schlafmangel, Alkohol, Wetterumschwung …" />
         <button class="primary" id="saveBtn">Eintrag speichern</button>
         <button class="ghost" id="cancelEditBtn" style="display:none; margin-top:8px; width:100%">Bearbeiten abbrechen</button>
-        <p class="hint">Beim Speichern werden automatisch Wetterdaten zum Eintrag-Datum ermittelt: Luftdruck um 12:00, Änderung der letzten 12 Stunden (00→12 Uhr) und Temperatur (Open-Meteo). Klappt auch für zurückliegende Tage – das Archiv hat ca. 5 Tage Verzögerung.</p>
+        <p class="hint">Beim Speichern werden automatisch Wetterdaten zum Eintrag-Datum ermittelt: Luftdruck um 12:00, Änderung der letzten 12 Stunden (00→12 Uhr) und Temperatur (Open-Meteo). Klappt auch für zurückliegende Tage. Erkältungen am besten unten bei den Krankheitstagen eintragen – sie werden im Verlauf automatisch mit 🤒 markiert.</p>
       </section>
 
       <!-- HISTORIE -->
@@ -185,6 +222,35 @@
         <div id="list"></div>
       </section>
 
+      <!-- KRANKHEITSTAGE (zugeklappt) -->
+      <section class="card">
+        <details class="fold" id="sickDetails">
+          <summary>
+            <h2>🤒 Krankheitstage</h2>
+            <span class="sum-right"><span id="sickCount"></span><span class="sum-arrow">▶</span></span>
+          </summary>
+
+          <label for="sickDate">Datum</label>
+          <div class="date-row">
+            <input id="sickDate" type="date" />
+            <button type="button" class="ghost" id="copyPrevBtn" title="Symptome vom Vortag übernehmen">↺ wie Vortag</button>
+          </div>
+
+          <label>Symptome</label>
+          <div class="chips" id="symChips"></div>
+
+          <label for="sickOther">Weitere Symptome (optional)</label>
+          <input id="sickOther" type="text" placeholder="z. B. Ohrenschmerzen, Heiserkeit …" />
+
+          <button class="primary sick" id="sickSaveBtn">Krankheitstag speichern</button>
+          <button class="ghost" id="sickCancelBtn" style="display:none; margin-top:8px; width:100%">Bearbeiten abbrechen</button>
+
+          <div id="sickStats"></div>
+          <div id="sickList"></div>
+          <p class="hint">Ein Eintrag pro Tag. Aufeinanderfolgende Tage (Lücke bis 1 Tag) werden als eine Krankheitsphase zusammengefasst. Einträge mit „übernommen“ stammen aus alten Kopfschmerz-Gründen („Erkältung …“) und zählen im Vergleich krank/gesund nicht mit, weil dort nur Kopfschmerztage erfasst wurden.</p>
+        </details>
+      </section>
+
       <p class="hint" style="text-align:center">
         Alle Daten bleiben lokal in deinem Browser (localStorage). Für GitHub Pages: als
         <code>index.html</code> ins Repository legen und Pages aktivieren.
@@ -192,28 +258,77 @@
     </main>
 
     <script>
+      /* ---------- Hilfsfunktionen ---------- */
+      const pad2 = n => String(n).padStart(2, "0");
+      const ymd = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+      const todayStr = () => ymd(new Date());                 // lokales Datum (nicht UTC)
+      const addDays = (s, k) => { const d = new Date(s + "T12:00"); d.setDate(d.getDate() + k); return ymd(d); };
+      const dayDiff = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 86400000);
+      const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const byDate = (a, b) => a.date.localeCompare(b.date);
+
       /* ---------- Speicher ---------- */
-      // v2: startet bewusst mit leeren Daten. Eigene Daten kannst du per
-      // Backup-Import (JSON) wiederherstellen.
+      // Kopfschmerz-Einträge (Schlüssel unverändert, damit vorhandene Daten erhalten bleiben)
       const KEY = "migraene_radar_entries_v2";
-      function load() {
-        try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+      const SICK_KEY = "kopfschmerz_radar_sick_v1";
+      const MIGR_KEY = "kopfschmerz_radar_sick_migrated";
+      const MIGRATED = "Kopfschmerz-Grund";
+      function loadArr(k) {
+        try { const raw = localStorage.getItem(k); if (raw) { const v = JSON.parse(raw); if (Array.isArray(v)) return v; } } catch (e) {}
         return [];
       }
-      function save(entries) { localStorage.setItem(KEY, JSON.stringify(entries)); }
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(entries));
+          localStorage.setItem(SICK_KEY, JSON.stringify(sickDays));
+        } catch (e) { alert("Speichern im Browser fehlgeschlagen."); }
+      }
+
+      let entries = loadArr(KEY);
+      let sickDays = loadArr(SICK_KEY);
+
+      /* ---------- Krankheitstage: Symptome & Übernahme alter Gründe ---------- */
+      const SYMPTOMS = ["laufende Nase", "Halsschmerzen", "Gliederschmerzen", "verstopfte Nebenhöhlen",
+                        "Husten", "Fieber", "Müdigkeit"];
+      const SICK_RE = /erk[äa]lt|schnupfen|halsschmerz|nebenh[öo]hl|husten|fieber|grippe|infekt/i;
+
+      // Legt aus Kopfschmerz-Gründen wie „Erkältung / Schnupfen“ Krankheitstage an
+      function migrateFromReasons(list) {
+        let added = 0;
+        list.forEach(e => {
+          const r = e.reason || "";
+          if (!SICK_RE.test(r) || sickDays.some(s => s.date === e.date)) return;
+          const sym = [];
+          if (/schnupfen|laufende nase/i.test(r)) sym.push("laufende Nase");
+          if (/halsschmerz/i.test(r)) sym.push("Halsschmerzen");
+          if (/glieder/i.test(r)) sym.push("Gliederschmerzen");
+          if (/nebenh[öo]hl/i.test(r)) sym.push("verstopfte Nebenhöhlen");
+          if (/husten/i.test(r)) sym.push("Husten");
+          if (/fieber/i.test(r)) sym.push("Fieber");
+          sickDays.push({ date: e.date, symptoms: sym, other: sym.length ? "" : r, source: MIGRATED });
+          added++;
+        });
+        sickDays.sort(byDate);
+        return added;
+      }
+      if (!localStorage.getItem(MIGR_KEY) && entries.length) {
+        migrateFromReasons(entries); save();
+        try { localStorage.setItem(MIGR_KEY, "1"); } catch (e) {}
+      }
+      const sickOn = d => sickDays.find(s => s.date === d);
+      const symText = s => s.symptoms.concat(s.other ? [s.other] : []).join(", ");
 
       /* ---------- Wetterdaten je Eintrag (Open-Meteo) ---------- */
-      // Ermittelt zum Eintrag-Datum: Luftdruck um 12:00, Änderung der letzten 12 Stunden
-      // (12:00 minus 00:00) und Temperatur um 12:00 (lokal).
-      // Recent: Forecast-API (past_days=1), älter: Archive-API (ca. 5 Tage Verzögerung).
+      // Luftdruck um 12:00, Änderung 00→12 Uhr und Temperatur um 12:00 (lokal).
+      // Bis 60 Tage zurück: Forecast-API mit past_days (kein Archiv-Verzug), älter: Archive-API.
       async function fetchWeatherForDate(dateStr) {
-        const today = new Date(); today.setHours(0, 0, 0, 0);
-        const target = new Date(dateStr + "T00:00");
-        const diffDays = Math.round((today - target) / 86400000);
-        let url, hourIdxBase;
-        if (diffDays >= -1 && diffDays <= 1) {
+        const diffDays = dayDiff(dateStr, todayStr());
+        let url;
+        if (diffDays >= -1 && diffDays <= 60) {
           url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat() + "&longitude=" + lon() +
-            "&hourly=surface_pressure,temperature_2m&past_days=1&forecast_days=2&timezone=auto";
+            "&hourly=surface_pressure,temperature_2m&past_days=" + Math.max(1, diffDays + 1) +
+            "&forecast_days=2&timezone=auto";
         } else {
           url = "https://archive-api.open-meteo.com/v1/archive?latitude=" + lat() + "&longitude=" + lon() +
             "&hourly=surface_pressure,temperature_2m&start_date=" + dateStr + "&end_date=" + dateStr + "&timezone=auto";
@@ -222,8 +337,8 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const j = await res.json();
         const times = j.hourly.time, pres = j.hourly.surface_pressure, temp = j.hourly.temperature_2m;
-        const i0 = times.findIndex(t => t.slice(0, 10) === dateStr && t.endsWith("T00:00"));
-        const i12 = times.findIndex(t => t.slice(0, 10) === dateStr && t.endsWith("T12:00"));
+        const i0 = times.indexOf(dateStr + "T00:00");
+        const i12 = times.indexOf(dateStr + "T12:00");
         if (i12 < 0 || pres[i12] == null) return { note: "keine Daten" };
         const p12 = pres[i12];
         const p0 = i0 >= 0 ? pres[i0] : null;
@@ -236,10 +351,10 @@
       function lat() { return parseFloat(document.getElementById("lat").value); }
       function lon() { return parseFloat(document.getElementById("lon").value); }
 
-      /* ---------- Formular ---------- */
-      let entries = load();
+      /* ---------- Formular Kopfschmerz ---------- */
       let selectedSev = 1;
-      document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+      let editIndex = null; // Index des gerade bearbeiteten Eintrags (null = neu)
+      document.getElementById("date").value = todayStr();
       document.querySelectorAll(".sev-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".sev-btn").forEach(b => b.classList.remove("active"));
@@ -271,19 +386,17 @@
           weather
         };
         if (editing) { entries[editIndex] = data; } else { entries.push(data); }
-        entries.sort((a, b) => a.date.localeCompare(b.date));
-        save(entries);
-        if (editIndex !== null) {
-          setEditMode(false, null);
-        } else {
-          document.getElementById("reason").value = "";
-        }
+        entries.sort(byDate);
+        save();
+        if (editing) setEditMode(false, null);
+        else document.getElementById("reason").value = "";
         btn.disabled = false; btn.textContent = "Eintrag speichern";
-        render();
+        renderAll();
       });
 
       /* ---------- Liste & Statistik ---------- */
       const fmt = d => new Date(d + "T12:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
+      const fmtShort = d => new Date(d + "T12:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
       function wInfo(e) {
         if (!e.weather) return "🜁 –";
         if (e.weather.pressure != null) {
@@ -292,9 +405,8 @@
           return "🜁 " + e.weather.pressure + " hPa · Δ12h " + d +
             (e.weather.temp != null ? " · " + e.weather.temp + " °C" : "");
         }
-        return "🜁 " + (e.weather.note || "–");
+        return "🜁 " + esc(e.weather.note || "–");
       }
-      let editIndex = null; // Index des gerade bearbeiteten Eintrags (null = neu)
 
       function fillForm(e) {
         document.getElementById("date").value = e.date;
@@ -308,35 +420,41 @@
       }
       function setEditMode(on, idx) {
         editIndex = on ? idx : null;
-        const save = document.getElementById("saveBtn");
+        const sv = document.getElementById("saveBtn");
         const cancel = document.getElementById("cancelEditBtn");
-        save.textContent = on ? "Änderungen speichern" : "Eintrag speichern";
+        sv.textContent = on ? "Änderungen speichern" : "Eintrag speichern";
         cancel.style.display = on ? "inline-block" : "none";
         if (on) {
           document.getElementById("date").scrollIntoView({ behavior: "smooth", block: "center" });
-          save.classList.add("editMode");
-        } else { save.classList.remove("editMode"); }
+          sv.classList.add("editMode");
+        } else { sv.classList.remove("editMode"); }
       }
       document.getElementById("cancelEditBtn").addEventListener("click", () => {
         setEditMode(false, null);
-        document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("date").value = todayStr();
         document.getElementById("reason").value = "";
+        render();
       });
 
       function render() {
         const list = document.getElementById("list");
         if (!entries.length) { list.innerHTML = '<p class="empty">Noch keine Einträge.</p>'; }
         else {
-          list.innerHTML = entries.slice().reverse().map((e, i) => `
-            <div class="entry${editIndex === entries.length - 1 - i ? ' edit-active' : ''}">
+          list.innerHTML = entries.slice().reverse().map((e, i) => {
+            const idx = entries.length - 1 - i;
+            const s = sickOn(e.date);
+            return `
+            <div class="entry${editIndex === idx ? " edit-active" : ""}">
               <div class="entry-main">
-                <div class="entry-date">${fmt(e.date)} <span class="badge s${e.severity}">${e.severity}</span></div>
-                <div class="entry-meta">${e.from} – ${e.to} · ${e.tablets} Tablette${e.tablets === 1 ? "" : "n"} · ${wInfo(e)}</div>
-                ${e.reason ? `<div class="entry-reason">„${e.reason}"</div>` : ""}
+                <div class="entry-date">${fmt(e.date)} <span class="badge s${e.severity}">${e.severity}</span>
+                  ${s ? `<span class="badge sick" title="${esc(symText(s))}">🤒 krank</span>` : ""}</div>
+                <div class="entry-meta">${esc(e.from)} – ${esc(e.to)} · ${e.tablets} Tablette${e.tablets === 1 ? "" : "n"} · ${wInfo(e)}</div>
+                ${e.reason ? `<div class="entry-reason">„${esc(e.reason)}“</div>` : ""}
               </div>
-              <button class="del edit-btn" data-i="${entries.length - 1 - i}" title="Bearbeiten">✎</button>
-              <button class="del" data-i="${entries.length - 1 - i}" title="Löschen">✕</button>
-            </div>`).join("");
+              <button class="del edit-btn" data-i="${idx}" title="Bearbeiten">✎</button>
+              <button class="del" data-i="${idx}" title="Löschen">✕</button>
+            </div>`;
+          }).join("");
           list.querySelectorAll(".del.edit-btn").forEach(b => b.addEventListener("click", () => {
             const idx = parseInt(b.dataset.i, 10);
             fillForm(entries[idx]);
@@ -344,53 +462,222 @@
             render();
           }));
           list.querySelectorAll(".del:not(.edit-btn)").forEach(b => b.addEventListener("click", () => {
-            entries.splice(parseInt(b.dataset.i, 10), 1); save(entries);
+            const idx = parseInt(b.dataset.i, 10);
+            if (!confirm("Kopfschmerz-Eintrag vom " + fmtShort(entries[idx].date) + " löschen?")) return;
+            entries.splice(idx, 1); save();
             if (editIndex !== null) setEditMode(false, null);
-            render();
+            renderAll();
           }));
         }
         const n = entries.length;
-        const avgSev = n ? (entries.reduce((s, e) => s + e.severity, 0) / n).toFixed(1) : "–";
-        const avgTabs = n ? (entries.reduce((s, e) => s + e.tablets, 0) / n).toFixed(1) : "–";
-        const strong = n ? entries.filter(e => e.severity === 3).length : 0;
+        const avgSev = n ? (entries.reduce((s, e) => s + e.severity, 0) / n).toFixed(1).replace(".", ",") : "–";
+        const strong = entries.filter(e => e.severity === 3).length;
         document.getElementById("stats").innerHTML = `
           <div class="stat"><div class="stat-num">${n}</div><div class="stat-lbl">Einträge</div></div>
           <div class="stat"><div class="stat-num">${avgSev}</div><div class="stat-lbl">Ø Stärke</div></div>
           <div class="stat"><div class="stat-num">${strong}</div><div class="stat-lbl">Stark (3)</div></div>`;
       }
-      render();
+
+      /* ---------- Krankheitstage: Formular ---------- */
+      let sickEditDate = null;
+      const chipBox = document.getElementById("symChips");
+      chipBox.innerHTML = SYMPTOMS.map(s => `<button type="button" class="chip" data-sym="${esc(s)}">${esc(s)}</button>`).join("");
+      chipBox.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => c.classList.toggle("active")));
+      const setChips = syms => chipBox.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", syms.includes(c.dataset.sym)));
+      const getChips = () => [...chipBox.querySelectorAll(".chip.active")].map(c => c.dataset.sym);
+      document.getElementById("sickDate").value = todayStr();
+
+      function resetSickForm() {
+        sickEditDate = null;
+        setChips([]);
+        document.getElementById("sickOther").value = "";
+        document.getElementById("sickDate").value = todayStr();
+        const b = document.getElementById("sickSaveBtn");
+        b.textContent = "Krankheitstag speichern"; b.classList.remove("editMode");
+        document.getElementById("sickCancelBtn").style.display = "none";
+      }
+
+      document.getElementById("copyPrevBtn").addEventListener("click", () => {
+        const d = document.getElementById("sickDate").value;
+        if (!d) { alert("Bitte zuerst ein Datum wählen."); return; }
+        const prev = sickOn(addDays(d, -1));
+        if (!prev) { alert("Für den Vortag (" + fmtShort(addDays(d, -1)) + ") gibt es keinen Krankheitstag."); return; }
+        setChips(prev.symptoms);
+        document.getElementById("sickOther").value = prev.other || "";
+      });
+
+      document.getElementById("sickSaveBtn").addEventListener("click", () => {
+        const date = document.getElementById("sickDate").value;
+        if (!date) { alert("Bitte ein Datum wählen."); return; }
+        const symptoms = getChips();
+        const other = document.getElementById("sickOther").value.trim();
+        if (!symptoms.length && !other) { alert("Bitte mindestens ein Symptom auswählen oder eintragen."); return; }
+        const existing = sickOn(date);
+        if (existing && date !== sickEditDate &&
+            !confirm("Für den " + fmtShort(date) + " gibt es schon einen Krankheitstag. Überschreiben?")) return;
+        const old = sickEditDate ? sickOn(sickEditDate) : null;
+        const data = { date, symptoms, other };
+        if (old && old.source) data.source = old.source;   // Herkunft beim Bearbeiten behalten
+        sickDays = sickDays.filter(s => s.date !== date && s.date !== sickEditDate);
+        sickDays.push(data);
+        sickDays.sort(byDate);
+        save();
+        resetSickForm();
+        renderAll();
+      });
+      document.getElementById("sickCancelBtn").addEventListener("click", () => { resetSickForm(); renderSick(); });
+
+      // Krankheitsphasen: aufeinanderfolgende Tage (max. 1 Tag Lücke)
+      function sickEpisodes() {
+        const eps = [];
+        sickDays.forEach(s => {
+          const last = eps[eps.length - 1];
+          if (last && dayDiff(last[last.length - 1].date, s.date) <= 2) last.push(s);
+          else eps.push([s]);
+        });
+        return eps;
+      }
+
+      // Vergleich: Kopfschmerz-Anteil an Krankheitstagen vs. gesunden Tagen
+      function sickComparison() {
+        if (!entries.length) return null;
+        const hd = new Set(entries.map(e => e.date));
+        const first = [entries[0].date].concat(sickDays.length ? [sickDays[0].date] : []).sort()[0];
+        const end = todayStr();
+        let sickN = 0, sickH = 0, healthyN = 0, healthyH = 0, migr = 0;
+        const map = new Map(sickDays.map(s => [s.date, s]));
+        for (let d = first; d <= end; d = addDays(d, 1)) {
+          const s = map.get(d), h = hd.has(d);
+          if (s) { if (s.source === MIGRATED) { migr++; continue; } sickN++; if (h) sickH++; }
+          else { healthyN++; if (h) healthyH++; }
+        }
+        return { sickN, sickH, healthyN, healthyH, migr };
+      }
+      const pct = (a, b) => b ? (a / b * 100).toFixed(1).replace(".", ",") + " %" : "–";
+
+      function renderSick() {
+        document.getElementById("sickCount").textContent =
+          sickDays.length ? sickDays.length + " Tag" + (sickDays.length === 1 ? "" : "e") : "";
+        const hdMap = new Map(entries.map(e => [e.date, e]));
+        const list = document.getElementById("sickList");
+        if (!sickDays.length) list.innerHTML = '<p class="empty">Noch keine Krankheitstage.</p>';
+        else {
+          list.innerHTML = sickEpisodes().reverse().map(ep => {
+            const a = ep[0].date, b = ep[ep.length - 1].date;
+            const span = dayDiff(a, b) + 1;
+            const hCount = ep.filter(s => hdMap.has(s.date)).length;
+            const head = (a === b ? fmtShort(a) : fmtShort(a).slice(0, 6) + "–" + fmtShort(b)) +
+              " · " + ep.length + " Tag" + (ep.length === 1 ? "" : "e") + " erfasst" +
+              (span > ep.length ? " (Zeitraum " + span + " Tage)" : "") +
+              " · " + hCount + "× Kopfschmerz";
+            return `<div class="episode-head">${head}</div>` + ep.slice().reverse().map(s => {
+              const h = hdMap.get(s.date);
+              return `
+              <div class="entry${sickEditDate === s.date ? " sick-edit-active" : ""}">
+                <div class="entry-main">
+                  <div class="entry-date">${fmt(s.date)}${s.source === MIGRATED ? '<span class="tag-src">übernommen</span>' : ""}</div>
+                  <div class="entry-meta">${esc(symText(s)) || "–"}</div>
+                  ${h ? `<div class="entry-reason">🤕 Kopfschmerz an diesem Tag (Stärke ${h.severity})</div>` : ""}
+                </div>
+                <button class="del edit-btn" data-d="${s.date}" title="Bearbeiten">✎</button>
+                <button class="del" data-d="${s.date}" title="Löschen">✕</button>
+              </div>`;
+            }).join("");
+          }).join("");
+          list.querySelectorAll(".del.edit-btn").forEach(btn => btn.addEventListener("click", () => {
+            const s = sickOn(btn.dataset.d);
+            sickEditDate = s.date;
+            document.getElementById("sickDate").value = s.date;
+            setChips(s.symptoms);
+            document.getElementById("sickOther").value = s.other || "";
+            const sv = document.getElementById("sickSaveBtn");
+            sv.textContent = "Änderungen speichern"; sv.classList.add("editMode");
+            document.getElementById("sickCancelBtn").style.display = "inline-block";
+            document.getElementById("sickDate").scrollIntoView({ behavior: "smooth", block: "center" });
+            renderSick();
+          }));
+          list.querySelectorAll(".del:not(.edit-btn)").forEach(btn => btn.addEventListener("click", () => {
+            if (!confirm("Krankheitstag vom " + fmtShort(btn.dataset.d) + " löschen?")) return;
+            sickDays = sickDays.filter(s => s.date !== btn.dataset.d); save();
+            if (sickEditDate === btn.dataset.d) resetSickForm();
+            renderAll();
+          }));
+        }
+        const c = sickComparison();
+        const box = document.getElementById("sickStats");
+        if (!c) { box.innerHTML = ""; return; }
+        box.innerHTML = `<div class="compare">
+          ${c.sickN
+            ? `Kopfschmerz an <b>Krankheitstagen</b>: ${c.sickH} von ${c.sickN} (<b>${pct(c.sickH, c.sickN)}</b>)<br>`
+            : "Noch keine selbst erfassten Krankheitstage für den Vergleich.<br>"}
+          Kopfschmerz an <b>gesunden Tagen</b>: ${c.healthyH} von ${c.healthyN} (<b>${pct(c.healthyH, c.healthyN)}</b>)
+          ${c.migr ? `<br><span style="color:#8b93a1">${c.migr} übernommene Tage nicht mitgezählt.</span>` : ""}
+        </div>`;
+      }
+
+      function renderAll() { render(); renderSick(); }
+      renderAll();
 
       /* ---------- Export / Import ---------- */
       function download(name, content, type) {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([content], { type }));
-        a.download = name; a.click(); URL.revokeObjectURL(a.href);
+        a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
       }
       document.getElementById("csvBtn").addEventListener("click", () => {
-        const rows = [["Datum", "Von", "Bis", "Staerke", "Tabletten", "Luftdruck_hPa_12h", "DruckDelta_12h_hPa", "Temp_C_12h", "Grund"]]
-          .concat(entries.map(e => [e.date, e.from, e.to, e.severity, e.tablets,
-            e.weather ? e.weather.pressure ?? "" : "",
-            e.weather && e.weather.delta12 != null ? e.weather.delta12 : "",
-            e.weather && e.weather.temp != null ? e.weather.temp : "",
-            e.reason]));
-        download("kopfschmerz-radar.csv", rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(";")).join("\n"), "text/csv");
+        const rows = [["Datum", "Von", "Bis", "Staerke", "Tabletten", "Luftdruck_hPa_12h", "DruckDelta_12h_hPa", "Temp_C_12h", "Grund", "Krank_Symptome"]]
+          .concat(entries.map(e => {
+            const s = sickOn(e.date);
+            return [e.date, e.from, e.to, e.severity, e.tablets,
+              e.weather && e.weather.pressure != null ? e.weather.pressure : "",
+              e.weather && e.weather.delta12 != null ? e.weather.delta12 : "",
+              e.weather && e.weather.temp != null ? e.weather.temp : "",
+              e.reason, s ? symText(s) : ""];
+          }));
+        download("kopfschmerz-radar.csv", "﻿" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(";")).join("\n"), "text/csv");
       });
+      // Backup enthält jetzt Kopfschmerzen UND Krankheitstage
       document.getElementById("jsonBtn").addEventListener("click", () =>
-        download("kopfschmerz-radar-backup.json", JSON.stringify(entries, null, 2), "application/json"));
+        download("kopfschmerz-radar-backup-" + todayStr() + ".json",
+          JSON.stringify({ app: "kopfschmerz-radar", version: 3, exported: new Date().toISOString(), entries, sickDays }, null, 2),
+          "application/json"));
       document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
       document.getElementById("importFile").addEventListener("change", ev => {
         const f = ev.target.files[0]; if (!f) return;
         const r = new FileReader();
         r.onload = () => {
           try {
-            let txt = String(r.result);
-            // Robust gegen Canvas-/Editor-Reste: JSON ab der ersten "["-Zeile lesen
-            const start = txt.indexOf("[");
-            const end = txt.lastIndexOf("]");
-            if (start > 0 && end > start) txt = txt.slice(start, end + 1);
-            const data = JSON.parse(txt);
-            if (!Array.isArray(data) || !data.every(e => e.date && e.severity)) throw new Error();
-            entries = data; save(entries); render();
+            const txt = String(r.result);
+            let data;
+            try { data = JSON.parse(txt); }
+            catch (e) {
+              // Robust gegen Canvas-/Editor-Reste: nur den JSON-Teil lesen
+              const s = txt.search(/[\[{]/);
+              const end = Math.max(txt.lastIndexOf("]"), txt.lastIndexOf("}"));
+              data = JSON.parse(txt.slice(s, end + 1));
+            }
+            let newEntries, newSick = null;
+            if (Array.isArray(data)) newEntries = data;                       // altes Format
+            else if (data && Array.isArray(data.entries)) {
+              newEntries = data.entries;
+              newSick = Array.isArray(data.sickDays) ? data.sickDays : [];
+            } else throw new Error();
+            if (!newEntries.every(e => e.date && e.severity)) throw new Error();
+            if (newSick && !newSick.every(s => s.date && Array.isArray(s.symptoms))) throw new Error();
+            const msg = "Backup enthält " + newEntries.length + " Kopfschmerz-Einträge" +
+              (newSick ? " und " + newSick.length + " Krankheitstage" : "") +
+              ".\n\nDie aktuellen Daten (" + entries.length + " Einträge" +
+              (newSick ? ", " + sickDays.length + " Krankheitstage" : "") + ") werden ersetzt. Fortfahren?";
+            if (!confirm(msg)) return;
+            entries = newEntries.slice().sort(byDate);
+            if (newSick) sickDays = newSick.slice().sort(byDate);
+            else migrateFromReasons(entries);      // altes Backup: Erkältungs-Gründe übernehmen
+            save();
+            try { localStorage.setItem(MIGR_KEY, "1"); } catch (e) {}
+            if (editIndex !== null) setEditMode(false, null);
+            resetSickForm();
+            renderAll();
           } catch (e) { alert("Ungültige Backup-Datei."); }
         };
         r.readAsText(f); ev.target.value = "";
@@ -404,9 +691,9 @@
         for (const ch of s) {
           let c = ch.codePointAt(0);
           if (c > 255) {
-            if (ch === "\u2013" || ch === "\u2014") c = 45;        // – —  -> -
-            else if (ch === "\u201E" || ch === "\u201C" || ch === "\u201D") c = 34; // „ “ ” -> "
-            else if (ch === "\u2026") c = 46;                       // … -> .
+            if (ch === "–" || ch === "—" || ch === "−") c = 45; // – — −  -> -
+            else if (ch === "„" || ch === "“" || ch === "”") c = 34; // „ “ ” -> "
+            else if (ch === "…") c = 46;                       // … -> .
             else c = 63;                                           // sonst ?
           }
           out += String.fromCharCode(c);
@@ -416,7 +703,6 @@
       const pdfEsc = s => latin(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
       const cut = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, Math.max(0, n - 3)) + "..." : s; };
 
-      /* ---------- PDF-Baugruppe: Objekte zusammensetzen (Verlauf & Analyse) ---------- */
       function assemblePdf(pages) {
         const objs = [];
         const addObj = body => objs.push(body);
@@ -444,231 +730,371 @@
         for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
         return new Blob([bytes], { type: "application/pdf" });
       }
+      const pdfTxt = (x, y, t, bold, size) =>
+        `BT /F${bold ? 2 : 1} ${size || 9} Tf 1 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Tm (${pdfEsc(t)}) Tj ET\n`;
 
+      // Teilen (iOS: „In Dateien sichern“) oder klassischer Download
+      async function sharePdf(blob, fileName) {
+        try {
+          const file = new File([blob], fileName, { type: "application/pdf" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file] });   // nur files – sonst legt iOS eine Text.txt dazu
+            return "ok";
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return "abort";
+          if (err && err.name === "NotAllowedError") return "gesture";
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        return "ok";
+      }
+
+      /* ---------- Verlaufs-PDF ---------- */
       function buildPdf() {
         const n = entries.length;
-        const avgSev = (entries.reduce((s, e) => s + e.severity, 0) / n).toFixed(1);
-        const avgTabs = (entries.reduce((s, e) => s + e.tablets, 0) / n).toFixed(1);
-        const created = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-
-        // Spalten: Datum | Zeitraum | Stärke | Tabletten | Bemerkungen (inkl. Wetter)
+        const avgSev = (entries.reduce((s, e) => s + e.severity, 0) / n).toFixed(1).replace(".", ",");
+        const avgTabs = (entries.reduce((s, e) => s + e.tablets, 0) / n).toFixed(1).replace(".", ",");
+        const created = fmtShort(todayStr());
         const X = [40, 128, 240, 288, 344];
-        const HEAD = ["Datum", "Zeitraum", "St\u00e4rke", "Tabletten", "Bemerkungen"];
-        const PW = 595, PH = 842, MARGIN = 40, LH = 16;
-
-        const pages = [];            // je Seite: Array von Content-Stream-Befehlen
-        const txt = (x, y, t, bold, size) =>
-          `BT /F${bold ? 2 : 1} ${size || 9} Tf 1 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Tm (${pdfEsc(t)}) Tj ET\n`;
-
+        const HEAD = ["Datum", "Zeitraum", "Stärke", "Tabletten", "Bemerkungen"];
+        const LH = 16;
+        const pages = [];
+        const txt = pdfTxt;
         function headerOps(y) {
           let s = "";
           HEAD.forEach((h, i) => { s += txt(X[i], y, h, true); });
           s += `0.8 w 40 ${(y - 4).toFixed(1)} m 555 ${(y - 4).toFixed(1)} l S\n`;
           return s;
         }
-
         let cur = null, y = 0;
         function newPage() {
           cur = [];
           pages.push(cur);
           y = 792;
           if (pages.length === 1) {
-            cur.push(txt(40, 812, "Kopfschmerz-Radar \u2013 Verlauf", true, 15));
-            cur.push(txt(40, 794, "Erstellt am " + created + " \u00b7 " + n + " Eintr\u00e4ge \u00b7 \u00d8 St\u00e4rke " + avgSev +
-              " \u00b7 \u00d8 Tabletten " + avgTabs, false, 9));
-            cur.push(txt(40, 780, "Bemerkungen: Luftdruck 12 Uhr mit \u00c4nderung der letzten 12 h (Open-Meteo) - eigener Grund", false, 8));
+            cur.push(txt(40, 812, "Kopfschmerz-Radar – Verlauf", true, 15));
+            cur.push(txt(40, 794, "Erstellt am " + created + " · " + n + " Einträge · Ø Stärke " + avgSev +
+              " · Ø Tabletten " + avgTabs + " · " + sickDays.length + " Krankheitstage", false, 9));
+            cur.push(txt(40, 780, "Bemerkungen: [krank] = Krankheitstag · Luftdruck 12 Uhr mit Änderung der letzten 12 h (Open-Meteo) · eigener Grund", false, 8));
             y = 752;
           }
           cur.push(headerOps(y));
           y -= LH + 6;
         }
         newPage();
-
         entries.slice().reverse().forEach((e, idx) => {
           if (y < 70) newPage();
           const wParts = [];
+          if (sickOn(e.date)) wParts.push("[krank]");
           if (e.weather && e.weather.pressure != null) {
             wParts.push(e.weather.pressure + " hPa" +
               (e.weather.delta12 != null ? " (" + (e.weather.delta12 >= 0 ? "+" : "") + e.weather.delta12 + " hPa)" : ""));
           }
           if (e.reason) wParts.push(e.reason);
           const note = cut(wParts.join(" - "), 46);
-          const row = [
-            cut(fmt(e.date), 18), cut(e.from + " - " + e.to, 25), String(e.severity), String(e.tablets), note
-          ];
+          const row = [cut(fmt(e.date), 18), cut(e.from + " - " + e.to, 25), String(e.severity), String(e.tablets), note];
           if (idx % 2 === 1) cur.push(`q 0.955 0.965 0.980 rg 40 ${(y - 4).toFixed(1)} 515 ${(LH + 2)} re f Q\n`);
           row.forEach((cell, i) => { cur.push(txt(X[i], y, cell)); });
           y -= LH;
         });
-        pages.forEach((p, i) => {
-          p.push(txt(288, 36, "Seite " + (i + 1) + " / " + pages.length, false, 8));
-        });
+        pages.forEach((p, i) => { p.push(txt(288, 36, "Seite " + (i + 1) + " / " + pages.length, false, 8)); });
         return assemblePdf(pages);
-        }
+      }
 
-        /* ---------- Analyse-PDF (2024-2026, statistische Auswertung) ---------- */
-        function buildReportPdf() {
-          const PW = 595, PH = 842, ML = 50, MR = 545;
-          const pages = [];
-          const txt = (x, y, t, bold, size) =>
-            `BT /F${bold ? 2 : 1} ${size || 9} Tf 1 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Tm (${pdfEsc(t)}) Tj ET\n`;
-          const line = (x1, y1, x2) => `0.8 w ${x1} ${y1} m ${x2} ${y1} l S\n`;
-          const rect = (x, y, w, h, rgb) => `q ${rgb} rg ${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f Q\n`;
+      /* ---------- Analyse-PDF: wird komplett aus den eigenen Daten berechnet ---------- */
+      const WD = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+      const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+      const SLOTS = ["nachts", "morgens", "vormittags", "mittags", "nachmittags", "abends"];
 
-          let cur = null, y = 0, pageIdx = 0;
-          const newPage = () => { cur = []; pages.push(cur); pageIdx++; y = 800;
-            cur.push(txt(288, 30, "Seite " + pageIdx, false, 8)); };
-          const need = h => { if (y - h < 60) newPage(); };
-          const h1 = (t) => { need(30); cur.push(txt(ML, 806 - 0, t, true, 15)); y = 780; };
-          const sec = (t) => { need(34); y -= 10; cur.push(txt(ML, y, t, true, 12)); y -= 4; cur.push(line(ML, y, MR)); y -= 14; };
-          const para = (t, size) => { need(16); cur.push(txt(ML, y, t, false, size || 9.5)); y -= 14; };
-          const kv = (k, v) => { need(14); cur.push(txt(ML, y, k, false, 9.5)); cur.push(txt(ML + 150, y, v, true, 9.5)); y -= 14; };
-
-          // einfacher Balkendiagramm-Helfer: Label | Wert | Balken
-          const barRow = (label, val, max, unit) => {
-            need(15);
-            const num = parseFloat(String(val).replace(",", ".")) || 0;
-            cur.push(txt(ML, y, label, false, 9));
-            const w = Math.max(1, (num / max) * 220);
-            cur.push(rect(ML + 200, y - 2, w, 9, "0.14 0.27 0.48"));
-            cur.push(txt(ML + 200 + w + 6, y, val + (unit || ""), true, 8.5));
-            y -= 15;
-          };
-
-          newPage();
-          cur.push(txt(ML, 806, "Kopfschmerz-Analyse 2024-2026", true, 15));
-          cur.push(txt(ML, 790, "12. Juli 2024 - 24. Oktober 2026 · Stand: " + new Date().toLocaleDateString("de-DE"), false, 9));
-          y = 762;
-
-          sec("1. Überblick");
-          kv("Dokumentierte Kopfschmerz-Ereignisse:", "148");
-          kv("Beobachtungszeitraum:", "835 Kalendertage");
-          kv("Tage mit Kopfschmerz (Grundrate):", "17,7 %");
-          kv("Medianer Abstand zwischen Ereignissen:", "4 Tage");
-          kv("Schweregrad Ø:", "leicht bis mittel (St. 3 nur 21-mal)");
-
-          sec("2. Wichtigste Befunde");
-          para("- MITTWOCH ist der Risikotag Nr. 1: 25,2 % Kopfschmerz-Wahrscheinlichkeit,");
-          para("  doppelt so hoch wie Montag (10,1 %) und Sonntag (11,8 %).");
-          para("- Saisonale Spitzen: APRIL, MAI und OKTOBER (je ca. 23-24 % der Tage),");
-          para("  ruhigste Monate: März, September, November (11-13 %).");
-          para("- Fast wöchentlicher Rhythmus: Abstände von 5-7 Tagen besonders häufig;");
-          para("  dazu kurze Cluster (1-2 Tage), v. a. bei Erkältung oder Wetterumschwung.");
-          para("- 61 % der Kopfschmerzen beginnen NACHTS oder MORGENS (Aufwach-");
-          para("  kopfschmerzen); nachmittags nur 14-mal, abends nur 1-mal.");
-          para("- Luftdruck bestätigt als Trigger: 20,9 % Risiko bei starkem Druckabfall");
-          para("  (24 h <= -4 hPa) vs. 11,3 % bei Druckanstieg (>= +4 hPa).");
-
-          sec("3. Wochentage (Anteil der Tage mit Kopfschmerz)");
-          barRow("Montag", "10,1 %", 30, "");
-          barRow("Dienstag", "14,3 %", 30, "");
-          barRow("Mittwoch", "25,2 %", 30, "");
-          barRow("Donnerstag", "18,5 %", 30, "");
-          barRow("Freitag", "21,7 %", 30, "");
-          barRow("Samstag", "22,5 %", 30, "");
-          barRow("Sonntag", "11,8 %", 30, "");
-
-          sec("4. Monate (aggregiert über alle Jahre)");
-          barRow("Januar", "12,9 %", 30, "");
-          barRow("Februar", "16,1 %", 30, "");
-          barRow("März", "11,3 %", 30, "");
-          barRow("April", "23,3 %", 30, "");
-          barRow("Mai", "24,2 %", 30, "");
-          barRow("Juni", "18,3 %", 30, "");
-          barRow("Juli", "19,5 %", 30, "");
-          barRow("August", "19,4 %", 30, "");
-          barRow("September", "13,3 %", 30, "");
-          barRow("Oktober", "24,4 %", 30, "");
-          barRow("November", "13,3 %", 30, "");
-          barRow("Dezember", "14,5 %", 30, "");
-
-          newPage();
-          cur.push(txt(ML, 806, "Kopfschmerz-Analyse 2024-2026", true, 15));
-          y = 780;
-
-          sec("5. Zyklen und Abstände (147 Abstände)");
-          barRow("1-2 Tage", "51", 60, "x");
-          barRow("3-4 Tage", "24", 60, "x");
-          barRow("5-7 Tage", "37", 60, "x");
-          barRow("8-14 Tage", "24", 60, "x");
-          barRow("15-30 Tage", "10", 60, "x");
-          barRow("über 30 Tage", "1", 60, "x");
-          y -= 4;
-          para("Längste kopfschmerzfreie Phasen: 1.-26.12.2025 (25 Tage), 22.8.-25.9.2026 (34 Tage).");
-          para("Von 97 Episoden verliefen 65 als einzelner Kopfschmerztag; längste Serie: 5 Tage (Erkältung).");
-
-          sec("6. Tageszeit des Beginns (148 Ereignisse)");
-          barRow("morgens", "57", 60, "x");
-          barRow("vormittags", "43", 60, "x");
-          barRow("nachts / Aufwachen", "34", 60, "x");
-          barRow("nachmittags", "13", 60, "x");
-          barRow("abends", "1", 60, "x");
-
-          sec("7. Auslöser (dokumentiert)");
-          para("- Erkältung / Schnupfen / Nebenhöhlen: 17 Ereignisse (Dez 2024, Mai 2025,");
-          para("  Okt-Nov 2025, Apr 2026)");
-          para("- Alkohol: 3 Ereignisse (Jul-Okt 2024)");
-          para("- Tiefdruck / Wetterumschwung explizit vermerkt: 2 (Okt 2026)");
-          para("- Ohne Vermerk: 126 Ereignisse");
-
-          sec("8. Luftdruck-Korrelation");
-          barRow("Druckabfall 24 h <= -4 hPa", "20,9 %", 30, "");
-          barRow("Druck stabil (+/-4 hPa)", "14,6 %", 30, "");
-          barRow("Druckanstieg >= +4 hPa", "11,3 %", 30, "");
-          y -= 4;
-          para("Basis: ERA5-Luftdruckdaten (Open-Meteo) für Rostock, verknüpft mit der");
-          para("Selbst-Dokumentation. Daraus berechnet der Radar das Tagesrisiko.");
-
-          y -= 8;
-          cur.push(line(ML, y, MR)); y -= 16;
-          para("Hinweis: Auswertung auf Basis von Selbst-Dokumentation (148 Ereignisse, 27 Monate).", 8);
-          para("Wochentags- und Monatsmuster sind starke Trends; Einzelunterschiede können zufällig sein.", 8);
-          para("Die Auswertung dient der Selbstbeobachtung und ersetzt keine medizinische Beratung.", 8);
-
-          return assemblePdf(pages);
-        }
-
-        document.getElementById("reportBtn").addEventListener("click", async () => {
-          const blob = buildReportPdf();
-          const fileName = "kopfschmerz-analyse-2024-2026.pdf";
-          try {
-            const file = new File([blob], fileName, { type: "application/pdf" });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file] });
-              return;
-            }
-          } catch (err) {
-            if (err && err.name === "AbortError") return;
+      // Luftdruck für den gesamten Zeitraum aus dem Open-Meteo-Archiv (24-h-Änderung der Tagesmittel)
+      async function fetchPressureStats(first, hdSet) {
+        const archEnd = addDays(todayStr(), -6);
+        if (first > archEnd) return null;
+        const url = "https://archive-api.open-meteo.com/v1/archive?latitude=" + lat() + "&longitude=" + lon() +
+          "&hourly=surface_pressure&start_date=" + addDays(first, -1) + "&end_date=" + archEnd + "&timezone=auto";
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 20000);
+        try {
+          const res = await fetch(url, { signal: ctl.signal });
+          if (!res.ok) return null;
+          const j = await res.json();
+          const sum = {}, cnt = {};
+          j.hourly.time.forEach((t, i) => {
+            const v = j.hourly.surface_pressure[i]; if (v == null) return;
+            const d = t.slice(0, 10); sum[d] = (sum[d] || 0) + v; cnt[d] = (cnt[d] || 0) + 1;
+          });
+          const mean = d => cnt[d] >= 20 ? sum[d] / cnt[d] : null;
+          const cats = [
+            { label: "Druckabfall 24 h <= -4 hPa", n: 0, h: 0 },
+            { label: "Druck stabil (+/-4 hPa)", n: 0, h: 0 },
+            { label: "Druckanstieg >= +4 hPa", n: 0, h: 0 }
+          ];
+          let last = first;
+          for (let d = first; d <= archEnd; d = addDays(d, 1)) {
+            const m = mean(d), mp = mean(addDays(d, -1));
+            if (m == null || mp == null) continue;
+            const delta = m - mp;
+            const c = delta <= -4 ? cats[0] : delta >= 4 ? cats[2] : cats[1];
+            c.n++; if (hdSet.has(d)) c.h++;
+            last = d;
           }
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = fileName;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+          return { cats, to: last };
+        } catch (e) { return null; }
+        finally { clearTimeout(timer); }
+      }
+
+      async function buildReportPdf() {
+        const E = entries.slice().sort(byDate);
+        const first = E[0].date;
+        const end = todayStr() > E[E.length - 1].date ? todayStr() : E[E.length - 1].date;
+        const hdSet = new Set(E.map(e => e.date));
+        const dates = [...hdSet].sort();
+        const sickMap = new Map(sickDays.map(s => [s.date, s]));
+
+        // Grundzählungen über alle Kalendertage
+        let total = 0;
+        const wdT = Array(7).fill(0), wdH = Array(7).fill(0), moT = Array(12).fill(0), moH = Array(12).fill(0);
+        for (let d = first; d <= end; d = addDays(d, 1)) {
+          total++;
+          const dt = new Date(d + "T12:00"), w = (dt.getDay() + 6) % 7, m = dt.getMonth();
+          wdT[w]++; moT[m]++;
+          if (hdSet.has(d)) { wdH[w]++; moH[m]++; }
+        }
+        const rate = (a, b) => b ? a / b : 0;
+        const P = x => (x * 100).toFixed(1).replace(".", ",") + "\u00a0%";
+        const base = rate(dates.length, total);
+
+        // Abstände & Episoden
+        const gaps = dates.slice(1).map((d, i) => ({ a: dates[i], b: d, g: dayDiff(dates[i], d) }));
+        const gs = gaps.map(x => x.g).sort((a, b) => a - b);
+        const median = gs.length ? (gs.length % 2 ? gs[(gs.length - 1) / 2] : (gs[gs.length / 2 - 1] + gs[gs.length / 2]) / 2) : 0;
+        const buckets = [["1-2 Tage", 1, 2], ["3-4 Tage", 3, 4], ["5-7 Tage", 5, 7], ["8-14 Tage", 8, 14], ["15-30 Tage", 15, 30], ["über 30 Tage", 31, 1e9]]
+          .map(([l, lo, hi]) => [l, gs.filter(g => g >= lo && g <= hi).length]);
+        const longest = gaps.slice().sort((x, y) => y.g - x.g).slice(0, 3);
+        const episodes = [];
+        dates.forEach(d => {
+          const last = episodes[episodes.length - 1];
+          if (last && dayDiff(last[last.length - 1], d) === 1) last.push(d); else episodes.push([d]);
         });
+        const singles = episodes.filter(e => e.length === 1).length;
+        const longEp = episodes.slice().sort((a, b) => b.length - a.length)[0];
+
+        // Tageszeit, Stärke, Tabletten
+        const slotN = SLOTS.map(s => E.filter(e => e.from === s).length);
+        const sevN = [1, 2, 3].map(s => E.filter(e => e.severity === s).length);
+        const tabsSum = E.reduce((s, e) => s + (e.tablets || 0), 0);
+        const avgSev = E.reduce((s, e) => s + e.severity, 0) / E.length;
+
+        // Auslöser (je Ereignis, Mehrfachzuordnung möglich)
+        const trig = { krank: 0, alk: 0, wetter: 0, sonst: 0, ohne: 0 };
+        E.forEach(e => {
+          const r = e.reason || "";
+          const k = sickMap.has(e.date) || SICK_RE.test(r);
+          const a = /alkohol|bier|wein|sekt|schnaps/i.test(r);
+          const w = /tiefdruck|wetter|f[öo]hn|gewitter|luftdruck/i.test(r);
+          if (k) trig.krank++; if (a) trig.alk++; if (w) trig.wetter++;
+          if (!k && !a && !w) { if (r) trig.sonst++; else trig.ohne++; }
+        });
+
+        // Letzte 90 Tage
+        const from90 = addDays(end, -89);
+        const last90 = dates.filter(d => d >= from90).length;
+
+        // Krankheitstage
+        const cmp = sickComparison();
+        const symCount = SYMPTOMS.map(s => [s, sickDays.filter(x => x.symptoms.includes(s)).length]);
+        const otherCount = sickDays.filter(x => x.other).length;
+        const sickEps = sickEpisodes();
+
+        // Luftdruck (online, optional)
+        const pressure = await fetchPressureStats(first, hdSet);
+
+        /* ----- Seitenaufbau ----- */
+        const ML = 50, MR = 545;
+        const pages = [];
+        const txt = pdfTxt;
+        const line = (x1, y1, x2) => `0.8 w ${x1} ${y1.toFixed(1)} m ${x2} ${y1.toFixed(1)} l S\n`;
+        const rect = (x, y, w, h, rgb) => `q ${rgb} rg ${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f Q\n`;
+        let cur = null, y = 0;
+        const newPage = () => {
+          cur = []; pages.push(cur); y = 790;
+          if (pages.length > 1) { cur.push(txt(ML, 806, "Kopfschmerz-Analyse (Fortsetzung)", true, 11)); y = 780; }
+        };
+        const need = h => { if (y - h < 60) newPage(); };
+        const sec = t => { need(48); y -= 10; cur.push(txt(ML, y, t, true, 12)); y -= 4; cur.push(line(ML, y, MR)); y -= 14; };
+        const wrap = (t, max) => {
+          const out = []; let lineStr = "";
+          String(t).split(" ").forEach(w => {
+            if ((lineStr + " " + w).trim().length > max) { out.push(lineStr); lineStr = w; }
+            else lineStr = (lineStr + " " + w).trim();
+          });
+          if (lineStr) out.push(lineStr);
+          return out;
+        };
+        const para = (t, size) => {
+          const sz = size || 9.5;
+          wrap(t, Math.floor(98 * 9.5 / sz)).forEach(l => { need(14); cur.push(txt(ML, y, l, false, sz)); y -= 13; });
+          y -= 1;
+        };
+        const bullet = t => {
+          wrap(t, 94).forEach((l, i) => { need(14); cur.push(txt(ML + (i ? 9 : 0), y, (i ? "" : "- ") + l, false, 9.5)); y -= 13; });
+          y -= 2;
+        };
+        const kv = (k, v) => { need(14); cur.push(txt(ML, y, k, false, 9.5)); cur.push(txt(ML + 210, y, v, true, 9.5)); y -= 14; };
+        const barRow = (label, num, max, valText) => {
+          need(15);
+          cur.push(txt(ML, y, label, false, 9));
+          const w = Math.max(1, (num / (max || 1)) * 220);
+          cur.push(rect(ML + 170, y - 2, w, 9, "0.14 0.27 0.48"));
+          cur.push(txt(ML + 170 + w + 6, y, valText, true, 8.5));
+          y -= 15;
+        };
+
+        newPage();
+        cur.push(txt(ML, 806, "Kopfschmerz-Analyse " + first.slice(0, 4) + "-" + end.slice(0, 4), true, 15));
+        cur.push(txt(ML, 790, fmtShort(first) + " - " + fmtShort(end) + " · Stand: " + fmtShort(todayStr()), false, 9));
+        y = 762;
+
+        sec("1. Überblick");
+        kv("Dokumentierte Kopfschmerz-Ereignisse:", String(E.length));
+        kv("Beobachtungszeitraum:", total + " Kalendertage");
+        kv("Tage mit Kopfschmerz (Grundrate):", P(base));
+        kv("Letzte 90 Tage:", last90 + " Kopfschmerztage (" + P(last90 / 90) + ")");
+        kv("Medianer Abstand zwischen Ereignissen:", String(median).replace(".", ",") + " Tage");
+        kv("Stärke Ø:", avgSev.toFixed(1).replace(".", ",") + " (Stärke 3: " + sevN[2] + "-mal)");
+        kv("Tabletten:", tabsSum + " gesamt · Ø " + (tabsSum / E.length).toFixed(1).replace(".", ",") + " pro Ereignis");
+        kv("Krankheitstage erfasst:", sickDays.length + " (" + sickEps.length + " Phasen)");
+
+        // Automatisch formulierte Befunde
+        sec("2. Wichtigste Befunde");
+        const wdR = wdT.map((t, i) => rate(wdH[i], t));
+        const wMax = wdR.indexOf(Math.max(...wdR)), wMin = wdR.indexOf(Math.min(...wdR));
+        bullet(WD[wMax].toUpperCase() + " ist der Risikotag Nr. 1 mit " + P(wdR[wMax]) +
+          " Kopfschmerz-Wahrscheinlichkeit; am niedrigsten: " + WD[wMin] + " (" + P(wdR[wMin]) + ").");
+        const moIdx = MONTHS.map((_, i) => i).filter(i => moT[i] >= 20);
+        if (moIdx.length >= 6) {
+          const sorted = moIdx.slice().sort((a, b) => rate(moH[b], moT[b]) - rate(moH[a], moT[a]));
+          const top = sorted.slice(0, 3), low = sorted.slice(-3).reverse();
+          bullet("Saisonale Spitzen: " + top.map(i => MONTHS[i] + " (" + P(rate(moH[i], moT[i])) + ")").join(", ") +
+            "; ruhigste Monate: " + low.map(i => MONTHS[i] + " (" + P(rate(moH[i], moT[i])) + ")").join(", ") + ".");
+        }
+        const early = slotN[0] + slotN[1];
+        bullet(P(early / E.length) + " der Kopfschmerzen beginnen NACHTS oder MORGENS (Aufwachkopfschmerzen); nachmittags " +
+          slotN[4] + "-mal, abends " + slotN[5] + "-mal.");
+        bullet(singles + " von " + episodes.length + " Episoden bestehen aus nur einem Kopfschmerztag; längste Serie: " +
+          longEp.length + " Tage (ab " + fmtShort(longEp[0]) + ").");
+        bullet("Trend: in den letzten 90 Tagen " + P(last90 / 90) + " Kopfschmerztage gegenüber " + P(base) + " im Gesamtzeitraum.");
+        if (pressure) {
+          const [dn, st, up] = pressure.cats;
+          bullet("Luftdruck: " + P(rate(dn.h, dn.n)) + " Risiko bei starkem Druckabfall (24 h <= -4 hPa) vs. " +
+            P(rate(up.h, up.n)) + " bei Druckanstieg (>= +4 hPa); stabil: " + P(rate(st.h, st.n)) + ".");
+        }
+        if (cmp && cmp.sickN >= 3) {
+          bullet("Krankheitstage: an " + P(rate(cmp.sickH, cmp.sickN)) + " davon Kopfschmerz, an gesunden Tagen nur " +
+            P(rate(cmp.healthyH, cmp.healthyN)) + ".");
+        }
+
+        sec("3. Wochentage (Anteil der Tage mit Kopfschmerz)");
+        const wdMax = Math.max(0.3, ...wdR) * 1.05;
+        WD.forEach((w, i) => barRow(w, wdR[i], wdMax, P(wdR[i]) + "  (" + wdH[i] + "/" + wdT[i] + ")"));
+
+        sec("4. Monate (aggregiert über alle Jahre)");
+        const moR = moT.map((t, i) => rate(moH[i], t));
+        const moMax = Math.max(0.3, ...moR) * 1.05;
+        MONTHS.forEach((m, i) => { if (moT[i]) barRow(m, moR[i], moMax, P(moR[i]) + "  (" + moH[i] + "/" + moT[i] + ")"); });
+
+        sec("5. Zyklen und Abstände (" + gs.length + " Abstände)");
+        const bMax = Math.max(1, ...buckets.map(b => b[1])) * 1.1;
+        buckets.forEach(([l, v]) => barRow(l, v, bMax, v + "x"));
+        y -= 4;
+        para("Längste kopfschmerzfreie Phasen: " + longest.map(g =>
+          fmtShort(addDays(g.a, 1)) + "-" + fmtShort(addDays(g.b, -1)) + " (" + (g.g - 1) + " Tage)").join("; ") + ".");
+        para("Von " + episodes.length + " Episoden verliefen " + singles + " als einzelner Kopfschmerztag; längste Serie: " +
+          longEp.length + " Tage.");
+
+        sec("6. Tageszeit des Beginns (" + E.length + " Ereignisse)");
+        const sMax = Math.max(1, ...slotN) * 1.1;
+        SLOTS.forEach((s, i) => barRow(s, slotN[i], sMax, slotN[i] + "x"));
+
+        sec("7. Stärke");
+        const svMax = Math.max(1, ...sevN) * 1.1;
+        ["1 - leicht", "2 - mittel", "3 - stark"].forEach((l, i) => barRow(l, sevN[i], svMax, sevN[i] + "x (" + P(sevN[i] / E.length) + ")"));
+
+        sec("8. Auslöser (dokumentiert, Mehrfachnennung möglich)");
+        const tr = [["Erkältung / Krankheitstag", trig.krank], ["Alkohol", trig.alk], ["Tiefdruck / Wetter vermerkt", trig.wetter],
+                    ["sonstiger Vermerk", trig.sonst], ["ohne Vermerk", trig.ohne]];
+        const tMax = Math.max(1, ...tr.map(t => t[1])) * 1.1;
+        tr.forEach(([l, v]) => barRow(l, v, tMax, v + "x"));
+
+        sec("9. Krankheitstage (Erkältung usw.)");
+        if (!sickDays.length) para("Noch keine Krankheitstage erfasst.");
+        else {
+          const own = sickDays.filter(s => s.source !== MIGRATED).length;
+          kv("Krankheitstage gesamt:", sickDays.length + " (" + own + " direkt erfasst, " + (sickDays.length - own) + " übernommen)");
+          kv("Krankheitsphasen:", String(sickEps.length));
+          const symMax = Math.max(1, ...symCount.map(s => s[1]), otherCount) * 1.1;
+          symCount.forEach(([s, v]) => { if (v) barRow(s, v, symMax, v + "x"); });
+          if (otherCount) barRow("weitere (Freitext)", otherCount, symMax, otherCount + "x");
+          y -= 4;
+          if (cmp) {
+            if (cmp.sickN) barRow("Kopfschmerz an Krankheitstagen", rate(cmp.sickH, cmp.sickN), 1.05, P(rate(cmp.sickH, cmp.sickN)) + "  (" + cmp.sickH + "/" + cmp.sickN + ")");
+            barRow("Kopfschmerz an gesunden Tagen", rate(cmp.healthyH, cmp.healthyN), 1.05, P(rate(cmp.healthyH, cmp.healthyN)) + "  (" + cmp.healthyH + "/" + cmp.healthyN + ")");
+            if (cmp.migr) para("Übernommene Tage (aus alten Kopfschmerz-Gründen) zählen im Vergleich nicht mit, da dort nur Kopfschmerztage erfasst wurden.", 8.5);
+          }
+        }
+
+        sec("10. Luftdruck-Korrelation");
+        if (pressure) {
+          pressure.cats.forEach(c => barRow(c.label, rate(c.h, c.n), Math.max(0.3, ...pressure.cats.map(x => rate(x.h, x.n))) * 1.05,
+            P(rate(c.h, c.n)) + "  (" + c.h + "/" + c.n + " Tage)"));
+          y -= 4;
+          para("Basis: ERA5-Luftdruckdaten (Open-Meteo-Archiv) für " + lat().toFixed(2) + " / " + lon().toFixed(2) +
+            ", Tagesmittel bis " + fmtShort(pressure.to) + ", verknüpft mit der Selbst-Dokumentation.");
+        } else {
+          const ds = E.filter(e => e.weather && e.weather.delta12 != null).map(e => e.weather.delta12);
+          const c = [ds.filter(d => d <= -4).length, ds.filter(d => d > -4 && d < 4).length, ds.filter(d => d >= 4).length];
+          const cMax = Math.max(1, ...c) * 1.1;
+          para("Archivdaten konnten nicht geladen werden (offline?). Ersatzweise: Verteilung der Kopfschmerztage nach gespeicherter 12-h-Druckänderung (00-12 Uhr):");
+          barRow("Abfall <= -4 hPa", c[0], cMax, c[0] + "x");
+          barRow("stabil", c[1], cMax, c[1] + "x");
+          barRow("Anstieg >= +4 hPa", c[2], cMax, c[2] + "x");
+        }
+
+        y -= 8; need(36);
+        cur.push(line(ML, y, MR)); y -= 16;
+        para("Hinweis: Auswertung auf Basis von Selbst-Dokumentation (" + E.length + " Ereignisse, " + total + " Tage). " +
+          "Wochentags- und Monatsmuster sind Trends; Einzelunterschiede können zufällig sein. " +
+          "Die Auswertung dient der Selbstbeobachtung und ersetzt keine medizinische Beratung.", 8);
+
+        pages.forEach((p, i) => p.push(txt(288, 30, "Seite " + (i + 1) + " / " + pages.length, false, 8)));
+        return assemblePdf(pages);
+      }
+
+      let readyReport = null;   // falls iOS das Teilen nach dem Laden blockiert: zweiter Tipp teilt sofort
+      document.getElementById("reportBtn").addEventListener("click", async () => {
+        if (!entries.length) { alert("Keine Einträge für eine Analyse."); return; }
+        const btn = document.getElementById("reportBtn");
+        const fileName = "kopfschmerz-analyse-" + todayStr() + ".pdf";
+        if (readyReport) {
+          const blob = readyReport; readyReport = null; btn.textContent = "📊 Analyse-PDF";
+          await sharePdf(blob, fileName); return;
+        }
+        btn.disabled = true; btn.textContent = "⏳ Analyse wird erstellt …";
+        let blob;
+        try { blob = await buildReportPdf(); }
+        catch (e) { btn.disabled = false; btn.textContent = "📊 Analyse-PDF"; alert("Analyse konnte nicht erstellt werden."); return; }
+        btn.disabled = false; btn.textContent = "📊 Analyse-PDF";
+        const r = await sharePdf(blob, fileName);
+        if (r === "gesture") { readyReport = blob; btn.textContent = "📊 Analyse fertig – tippen zum Teilen"; }
+      });
 
       document.getElementById("pdfBtn").addEventListener("click", async () => {
-        if (!entries.length) { alert("Keine Eintr\u00e4ge zum Exportieren."); return; }
-        const blob = buildPdf();
-        const fileName = "kopfschmerz-radar-" + new Date().toISOString().slice(0, 10) + ".pdf";
-        // iPhone (Home-Screen-App): Share-Sheet -> "In Dateien sichern"
-        // Wichtig: nur files übergeben – ein zusätzlicher title/text wird von iOS
-        // sonst als eigene Text.txt mitgespeichert.
-        try {
-          const file = new File([blob], fileName, { type: "application/pdf" });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file] });
-            return;
-          }
-        } catch (err) {
-          if (err && err.name === "AbortError") return; // Teilen abgebrochen
-        }
-        // Fallback: klassischer Download
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = fileName;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        if (!entries.length) { alert("Keine Einträge zum Exportieren."); return; }
+        await sharePdf(buildPdf(), "kopfschmerz-radar-" + todayStr() + ".pdf");
       });
 
       /* ---------- GPS ---------- */
@@ -689,23 +1115,20 @@
         if (maxDrop6h <= -5) risk += 3;   // starker kurzfristiger Abfall
         return Math.max(5, Math.min(30, risk));
       }
-      function riskClass(pct) { return pct < 12 ? "risk-low" : pct <= 18 ? "risk-med" : "risk-high"; }
-      function riskLabel(pct) { return pct < 12 ? "niedrig" : pct <= 18 ? "mäßig" : "erhöht"; }
+      function riskClass(p) { return p < 12 ? "risk-low" : p <= 18 ? "risk-med" : "risk-high"; }
+      function riskLabel(p) { return p < 12 ? "niedrig" : p <= 18 ? "mäßig" : "erhöht"; }
 
       async function updateForecast() {
-        const lat = parseFloat(document.getElementById("lat").value);
-        const lon = parseFloat(document.getElementById("lon").value);
         const area = document.getElementById("riskArea");
         area.innerHTML = '<p class="empty">Lade Wetterdaten …</p>';
         try {
-          const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat +
-            "&longitude=" + lon + "&hourly=surface_pressure&past_days=1&forecast_days=2&timezone=auto";
+          const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat() +
+            "&longitude=" + lon() + "&hourly=surface_pressure&past_days=1&forecast_days=2&timezone=auto";
           const res = await fetch(url);
           if (!res.ok) throw new Error("HTTP " + res.status);
           const j = await res.json();
           const times = j.hourly.time, pres = j.hourly.surface_pressure;
 
-          // Tagesmittel je lokalem Datum
           const dayMean = {}, dayVals = {};
           times.forEach((t, i) => {
             const d = t.slice(0, 10);
@@ -714,7 +1137,6 @@
           for (const d in dayVals) dayMean[d] = dayVals[d].reduce((a, b) => a + b, 0) / dayVals[d].length;
           const days = Object.keys(dayMean).sort();
 
-          // größter 6-h-Abfall je Tag (tagesübergreifend)
           function maxDrop6h(day) {
             let worst = 0;
             for (let i = 6; i < times.length; i++) {
@@ -730,16 +1152,16 @@
             const d = days[k];
             const delta = dayMean[d] - dayMean[days[k - 1]];
             const drop = maxDrop6h(d);
-            const pct = Math.round(riskFromDelta(delta, drop));
+            const p = Math.round(riskFromDelta(delta, drop));
             const lbl = new Date(d + "T12:00").toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit" });
-            cards.push({ d, lbl, pct, delta, drop });
+            cards.push({ d, lbl, p, delta, drop });
           }
 
           area.innerHTML = '<div class="risk-grid">' + cards.map(c => `
-            <div class="risk-card ${riskClass(c.pct)}">
+            <div class="risk-card ${riskClass(c.p)}">
               <div class="risk-day">${c.lbl}</div>
-              <div class="risk-pct">${c.pct} %</div>
-              <div class="risk-label">Kopfschmerz-Risiko: ${riskLabel(c.pct)}</div>
+              <div class="risk-pct">${c.p} %</div>
+              <div class="risk-label">Kopfschmerz-Risiko: ${riskLabel(c.p)}</div>
               <div class="risk-detail">Ø Luftdruck ${dayMean[c.d].toFixed(0)} hPa ·
                 24-h-Änderung ${c.delta >= 0 ? "+" : ""}${c.delta.toFixed(1)} hPa ·
                 max. 6-h-Abfall ${c.drop.toFixed(1)} hPa</div>
@@ -747,7 +1169,7 @@
 
           drawChart(times, pres, days);
         } catch (err) {
-          area.innerHTML = '<p class="error">Wetterdaten konnten nicht geladen werden (' + err.message +
+          area.innerHTML = '<p class="error">Wetterdaten konnten nicht geladen werden (' + esc(err.message) +
             '). Internetverbindung prüfen – in der Canvas-Vorschau ist der Netzwerkzugriff ggf. blockiert; auf GitHub Pages funktioniert er.</p>';
         }
       }
@@ -759,7 +1181,9 @@
         const x = i => pad + (w - 2 * pad) * i / (n - 1);
         const y = v => pad + (h - 2 * pad) * (1 - (v - min) / (max - min || 1));
         const pts = pres.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1)).join(" ");
-        const nowIdx = times.findIndex(t => t >= new Date().toISOString().slice(0, 13));
+        const now = new Date();
+        const nowKey = ymd(now) + "T" + pad2(now.getHours());     // lokale Zeit wie die API (timezone=auto)
+        const nowIdx = times.findIndex(t => t >= nowKey);
         const grid = days.map((d, i) => {
           const idx = times.findIndex(t => t.startsWith(d));
           const lbl = i === 0 ? "gestern" : i === 1 ? "heute" : "morgen";
