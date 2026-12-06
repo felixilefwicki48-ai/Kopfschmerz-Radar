@@ -312,7 +312,7 @@
 
       /* ---------- Krankheitstage: Symptome & Übernahme alter Gründe ---------- */
       const SYMPTOMS = ["laufende Nase", "Halsschmerzen", "Gliederschmerzen", "verstopfte Nebenhöhlen",
-                        "Husten", "Fieber", "Müdigkeit"];
+                        "Husten", "Schleimbildung", "Fieber", "Müdigkeit"];
       const SICK_RE = /erk[äa]lt|schnupfen|halsschmerz|nebenh[öo]hl|husten|fieber|grippe|infekt/i;
 
       // Legt aus Kopfschmerz-Gründen wie „Erkältung / Schnupfen“ Krankheitstage an
@@ -327,6 +327,7 @@
           if (/glieder/i.test(r)) sym.push("Gliederschmerzen");
           if (/nebenh[öo]hl/i.test(r)) sym.push("verstopfte Nebenhöhlen");
           if (/husten/i.test(r)) sym.push("Husten");
+          if (/schleim/i.test(r)) sym.push("Schleimbildung");
           if (/fieber/i.test(r)) sym.push("Fieber");
           sickDays.push({ date: e.date, symptoms: sym, other: sym.length ? "" : r, source: MIGRATED });
           added++;
