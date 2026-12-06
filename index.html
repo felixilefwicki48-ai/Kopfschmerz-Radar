@@ -127,6 +127,24 @@
         margin-top: 16px; font-size: 0.82rem; font-weight: 700; color: #c4b5fd;
         border-bottom: 1px solid #3a4150; padding-bottom: 4px;
       }
+      .day-card {
+        border: 1px solid #3a4150; border-radius: 11px; padding: 10px 12px; margin-top: 10px; background: #1f2329;
+      }
+      .sub-row {
+        display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; padding: 6px 8px;
+        border-radius: 8px; border-left: 3px solid #3b82f6; background: #232831;
+      }
+      .sub-row.sick { border-left-color: #a855f7; }
+      .sub-row.edit-active { outline: 2px solid #2563eb; }
+      .sub-row.sick.edit-active { outline-color: #7c3aed; }
+      .sub-main { flex: 1; min-width: 0; }
+      .sub-title { font-size: 0.85rem; font-weight: 600; color: #e5e7eb; }
+      .stat.sick .stat-num { color: #c4b5fd; }
+      details.fold.sub { margin-top: 12px; background: #1b1f24; border-radius: 10px; padding: 10px 12px; }
+      details.fold.sub > summary { font-size: 0.85rem; font-weight: 700; color: #c4b5fd; }
+      .ill { border-top: 1px solid #3a4150; padding: 8px 0 2px; font-size: 0.8rem; color: #cbd5e1; }
+      .ill:first-child { border-top: none; }
+      .ill-head { font-weight: 700; color: #e9d5ff; font-size: 0.85rem; }
       .tag-src {
         font-size: 0.66rem; color: #8b93a1; border: 1px solid #4b5563; border-radius: 6px;
         padding: 0 5px; margin-left: 6px; font-weight: 500; vertical-align: middle;
@@ -204,29 +222,14 @@
         <input id="reason" type="text" placeholder="z. B. Stress, Schlafmangel, Alkohol, Wetterumschwung …" />
         <button class="primary" id="saveBtn">Eintrag speichern</button>
         <button class="ghost" id="cancelEditBtn" style="display:none; margin-top:8px; width:100%">Bearbeiten abbrechen</button>
-        <p class="hint">Beim Speichern werden automatisch Wetterdaten zum Eintrag-Datum ermittelt: Luftdruck um 12:00, Änderung der letzten 12 Stunden (00→12 Uhr) und Temperatur (Open-Meteo). Klappt auch für zurückliegende Tage. Erkältungen am besten unten bei den Krankheitstagen eintragen – sie werden im Verlauf automatisch mit 🤒 markiert.</p>
+        <p class="hint">Beim Speichern werden automatisch Wetterdaten zum Eintrag-Datum ermittelt: Luftdruck um 12:00, Änderung der letzten 12 Stunden (00→12 Uhr) und Temperatur (Open-Meteo). Klappt auch für zurückliegende Tage. Erkältungen usw. direkt darunter als Krankheitstag eintragen – im Verlauf stehen dann beide Einträge am selben Tag.</p>
       </section>
 
-      <!-- HISTORIE -->
-      <section class="card">
-        <h2>📋 Verlauf</h2>
-        <div class="stat-row" id="stats"></div>
-        <div class="toolbar">
-          <button class="ghost" id="csvBtn">⬇️ CSV exportieren</button>
-          <button class="ghost" id="pdfBtn">📄 PDF speichern</button>
-          <button class="ghost" id="reportBtn">📊 Analyse-PDF</button>
-          <button class="ghost" id="jsonBtn">⬇️ Backup (JSON)</button>
-          <button class="ghost" id="importBtn">⬆️ Backup importieren</button>
-          <input id="importFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none" />
-        </div>
-        <div id="list"></div>
-      </section>
-
-      <!-- KRANKHEITSTAGE (zugeklappt) -->
+      <!-- KRANKHEITSTAG EINTRAGEN (zugeklappt) -->
       <section class="card">
         <details class="fold" id="sickDetails">
           <summary>
-            <h2>🤒 Krankheitstage</h2>
+            <h2>🤒 Krankheitstag eintragen</h2>
             <span class="sum-right"><span id="sickCount"></span><span class="sum-arrow">▶</span></span>
           </summary>
 
@@ -244,11 +247,30 @@
 
           <button class="primary sick" id="sickSaveBtn">Krankheitstag speichern</button>
           <button class="ghost" id="sickCancelBtn" style="display:none; margin-top:8px; width:100%">Bearbeiten abbrechen</button>
-
-          <div id="sickStats"></div>
-          <div id="sickList"></div>
-          <p class="hint">Ein Eintrag pro Tag. Aufeinanderfolgende Tage (Lücke bis 1 Tag) werden als eine Krankheitsphase zusammengefasst. Einträge mit „übernommen“ stammen aus alten Kopfschmerz-Gründen („Erkältung …“) und zählen im Vergleich krank/gesund nicht mit, weil dort nur Kopfschmerztage erfasst wurden.</p>
+          <p class="hint">Ein Eintrag pro Tag (Erkältung usw.). Krankheitstage erscheinen im Verlauf zusammen mit den Kopfschmerzen – an einem Tag kann beides stehen.</p>
         </details>
+      </section>
+
+      <!-- HISTORIE -->
+      <section class="card">
+        <h2>📋 Verlauf</h2>
+        <div class="stat-row" id="stats"></div>
+        <div class="stat-row" id="sickStatsRow" style="margin-top:10px"></div>
+        <div id="sickStats"></div>
+        <details class="fold sub" id="illDetails">
+          <summary><span>🤒 Krankheiten (zusammengefasst)</span><span class="sum-arrow">▶</span></summary>
+          <div id="illList"></div>
+        </details>
+        <div class="toolbar">
+          <button class="ghost" id="csvBtn">⬇️ CSV exportieren</button>
+          <button class="ghost" id="pdfBtn">📄 PDF speichern</button>
+          <button class="ghost" id="reportBtn">📊 Analyse-PDF</button>
+          <button class="ghost" id="jsonBtn">⬇️ Backup (JSON)</button>
+          <button class="ghost" id="importBtn">⬆️ Backup importieren</button>
+          <input id="importFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none" />
+        </div>
+        <div id="list"></div>
+        <p class="hint">Statistik: Aufeinanderfolgende Krankheitstage (Lücke bis 1 Tag) werden zu einer Krankheit zusammengefasst. „übernommen“ = aus alten Kopfschmerz-Gründen („Erkältung …“); diese Tage zählen im Vergleich krank/gesund nicht mit, weil dort nur Kopfschmerztage erfasst wurden.</p>
       </section>
 
       <p class="hint" style="text-align:center">
@@ -436,36 +458,61 @@
         render();
       });
 
+      // Verlauf: pro Datum eine Karte mit Kopfschmerz- und/oder Krankheitseintrag
       function render() {
         const list = document.getElementById("list");
-        if (!entries.length) { list.innerHTML = '<p class="empty">Noch keine Einträge.</p>'; }
+        const hByDate = new Map();
+        entries.forEach((e, i) => { if (!hByDate.has(e.date)) hByDate.set(e.date, []); hByDate.get(e.date).push(i); });
+        const sByDate = new Map(sickDays.map(s => [s.date, s]));
+        const dates = [...new Set([...hByDate.keys(), ...sByDate.keys()])].sort().reverse();
+        if (!dates.length) { list.innerHTML = '<p class="empty">Noch keine Einträge.</p>'; }
         else {
-          list.innerHTML = entries.slice().reverse().map((e, i) => {
-            const idx = entries.length - 1 - i;
-            const s = sickOn(e.date);
-            return `
-            <div class="entry${editIndex === idx ? " edit-active" : ""}">
-              <div class="entry-main">
-                <div class="entry-date">${fmt(e.date)} <span class="badge s${e.severity}">${e.severity}</span>
-                  ${s ? `<span class="badge sick" title="${esc(symText(s))}">🤒 krank</span>` : ""}</div>
-                <div class="entry-meta">${esc(e.from)} – ${esc(e.to)} · ${e.tablets} Tablette${e.tablets === 1 ? "" : "n"} · ${wInfo(e)}</div>
-                ${e.reason ? `<div class="entry-reason">„${esc(e.reason)}“</div>` : ""}
-              </div>
-              <button class="del edit-btn" data-i="${idx}" title="Bearbeiten">✎</button>
-              <button class="del" data-i="${idx}" title="Löschen">✕</button>
-            </div>`;
+          list.innerHTML = dates.map(d => {
+            const hRows = (hByDate.get(d) || []).map(i => {
+              const e = entries[i];
+              return `
+              <div class="sub-row${editIndex === i ? " edit-active" : ""}">
+                <div class="sub-main">
+                  <div class="sub-title">🤕 Kopfschmerz <span class="badge s${e.severity}">${e.severity}</span></div>
+                  <div class="entry-meta">${esc(e.from)} – ${esc(e.to)} · ${e.tablets} Tablette${e.tablets === 1 ? "" : "n"} · ${wInfo(e)}</div>
+                  ${e.reason ? `<div class="entry-reason">„${esc(e.reason)}“</div>` : ""}
+                </div>
+                <button class="del edit-btn" data-k="h" data-i="${i}" title="Bearbeiten">✎</button>
+                <button class="del" data-k="h" data-i="${i}" title="Löschen">✕</button>
+              </div>`;
+            }).join("");
+            const s = sByDate.get(d);
+            const sRow = s ? `
+              <div class="sub-row sick${sickEditDate === d ? " edit-active" : ""}">
+                <div class="sub-main">
+                  <div class="sub-title">🤒 Krank${s.source === MIGRATED ? '<span class="tag-src">übernommen</span>' : ""}</div>
+                  <div class="entry-meta">${esc(symText(s)) || "–"}</div>
+                </div>
+                <button class="del edit-btn" data-k="s" data-d="${d}" title="Bearbeiten">✎</button>
+                <button class="del" data-k="s" data-d="${d}" title="Löschen">✕</button>
+              </div>` : "";
+            return `<div class="day-card"><div class="entry-date">${fmt(d)}</div>${hRows}${sRow}</div>`;
           }).join("");
           list.querySelectorAll(".del.edit-btn").forEach(b => b.addEventListener("click", () => {
-            const idx = parseInt(b.dataset.i, 10);
-            fillForm(entries[idx]);
-            setEditMode(true, idx);
-            render();
+            if (b.dataset.k === "h") {
+              const idx = parseInt(b.dataset.i, 10);
+              fillForm(entries[idx]);
+              setEditMode(true, idx);
+              render();
+            } else startSickEdit(b.dataset.d);
           }));
           list.querySelectorAll(".del:not(.edit-btn)").forEach(b => b.addEventListener("click", () => {
-            const idx = parseInt(b.dataset.i, 10);
-            if (!confirm("Kopfschmerz-Eintrag vom " + fmtShort(entries[idx].date) + " löschen?")) return;
-            entries.splice(idx, 1); save();
-            if (editIndex !== null) setEditMode(false, null);
+            if (b.dataset.k === "h") {
+              const idx = parseInt(b.dataset.i, 10);
+              if (!confirm("Kopfschmerz-Eintrag vom " + fmtShort(entries[idx].date) + " löschen?")) return;
+              entries.splice(idx, 1); save();
+              if (editIndex !== null) setEditMode(false, null);
+            } else {
+              const d = b.dataset.d;
+              if (!confirm("Krankheitstag vom " + fmtShort(d) + " löschen?")) return;
+              sickDays = sickDays.filter(s => s.date !== d); save();
+              if (sickEditDate === d) resetSickForm();
+            }
             renderAll();
           }));
         }
@@ -473,7 +520,7 @@
         const avgSev = n ? (entries.reduce((s, e) => s + e.severity, 0) / n).toFixed(1).replace(".", ",") : "–";
         const strong = entries.filter(e => e.severity === 3).length;
         document.getElementById("stats").innerHTML = `
-          <div class="stat"><div class="stat-num">${n}</div><div class="stat-lbl">Einträge</div></div>
+          <div class="stat"><div class="stat-num">${n}</div><div class="stat-lbl">Kopfschmerz-Einträge</div></div>
           <div class="stat"><div class="stat-num">${avgSev}</div><div class="stat-lbl">Ø Stärke</div></div>
           <div class="stat"><div class="stat-num">${strong}</div><div class="stat-lbl">Stark (3)</div></div>`;
       }
@@ -525,7 +572,7 @@
         resetSickForm();
         renderAll();
       });
-      document.getElementById("sickCancelBtn").addEventListener("click", () => { resetSickForm(); renderSick(); });
+      document.getElementById("sickCancelBtn").addEventListener("click", () => { resetSickForm(); render(); });
 
       // Krankheitsphasen: aufeinanderfolgende Tage (max. 1 Tag Lücke)
       function sickEpisodes() {
@@ -553,66 +600,75 @@
         }
         return { sickN, sickH, healthyN, healthyH, migr };
       }
-      const pct = (a, b) => b ? (a / b * 100).toFixed(1).replace(".", ",") + " %" : "–";
+      const pct = (a, b) => b ? (a / b * 100).toFixed(1).replace(".", ",") + "\u00a0%" : "–";
+
+      function startSickEdit(d) {
+        const s = sickOn(d); if (!s) return;
+        sickEditDate = d;
+        document.getElementById("sickDetails").open = true;
+        document.getElementById("sickDate").value = d;
+        setChips(s.symptoms);
+        document.getElementById("sickOther").value = s.other || "";
+        const sv = document.getElementById("sickSaveBtn");
+        sv.textContent = "Änderungen speichern"; sv.classList.add("editMode");
+        document.getElementById("sickCancelBtn").style.display = "inline-block";
+        document.getElementById("sickDate").scrollIntoView({ behavior: "smooth", block: "center" });
+        render();
+      }
+
+      // Eine Krankheit = Krankheitsphase; Auswertung je Krankheit
+      function illnessStats(ep) {
+        const a = ep[0].date, b = ep[ep.length - 1].date;
+        const span = dayDiff(a, b) + 1;
+        const hs = entries.filter(e => e.date >= a && e.date <= b);
+        const hDays = new Set(ep.filter(s => entries.some(e => e.date === s.date)).map(s => s.date)).size;
+        const sym = {};
+        ep.forEach(s => s.symptoms.forEach(x => { sym[x] = (sym[x] || 0) + 1; }));
+        const others = [...new Set(ep.map(s => s.other).filter(Boolean))];
+        const symList = Object.entries(sym).sort((x, y) => y[1] - x[1]);
+        return {
+          a, b, span, days: ep.length, hDays, hEvents: hs.length,
+          avgSev: hs.length ? hs.reduce((t, e) => t + e.severity, 0) / hs.length : null,
+          tablets: hs.reduce((t, e) => t + (e.tablets || 0), 0),
+          symList, others, migrated: ep.every(s => s.source === MIGRATED)
+        };
+      }
+      const rangeTxt = (a, b) => a === b ? fmtShort(a) : (a.slice(0, 4) === b.slice(0, 4) ? fmtShort(a).slice(0, 6) : fmtShort(a)) + "–" + fmtShort(b);
 
       function renderSick() {
         document.getElementById("sickCount").textContent =
           sickDays.length ? sickDays.length + " Tag" + (sickDays.length === 1 ? "" : "e") : "";
-        const hdMap = new Map(entries.map(e => [e.date, e]));
-        const list = document.getElementById("sickList");
-        if (!sickDays.length) list.innerHTML = '<p class="empty">Noch keine Krankheitstage.</p>';
-        else {
-          list.innerHTML = sickEpisodes().reverse().map(ep => {
-            const a = ep[0].date, b = ep[ep.length - 1].date;
-            const span = dayDiff(a, b) + 1;
-            const hCount = ep.filter(s => hdMap.has(s.date)).length;
-            const head = (a === b ? fmtShort(a) : fmtShort(a).slice(0, 6) + "–" + fmtShort(b)) +
-              " · " + ep.length + " Tag" + (ep.length === 1 ? "" : "e") + " erfasst" +
-              (span > ep.length ? " (Zeitraum " + span + " Tage)" : "") +
-              " · " + hCount + "× Kopfschmerz";
-            return `<div class="episode-head">${head}</div>` + ep.slice().reverse().map(s => {
-              const h = hdMap.get(s.date);
-              return `
-              <div class="entry${sickEditDate === s.date ? " sick-edit-active" : ""}">
-                <div class="entry-main">
-                  <div class="entry-date">${fmt(s.date)}${s.source === MIGRATED ? '<span class="tag-src">übernommen</span>' : ""}</div>
-                  <div class="entry-meta">${esc(symText(s)) || "–"}</div>
-                  ${h ? `<div class="entry-reason">🤕 Kopfschmerz an diesem Tag (Stärke ${h.severity})</div>` : ""}
-                </div>
-                <button class="del edit-btn" data-d="${s.date}" title="Bearbeiten">✎</button>
-                <button class="del" data-d="${s.date}" title="Löschen">✕</button>
-              </div>`;
-            }).join("");
-          }).join("");
-          list.querySelectorAll(".del.edit-btn").forEach(btn => btn.addEventListener("click", () => {
-            const s = sickOn(btn.dataset.d);
-            sickEditDate = s.date;
-            document.getElementById("sickDate").value = s.date;
-            setChips(s.symptoms);
-            document.getElementById("sickOther").value = s.other || "";
-            const sv = document.getElementById("sickSaveBtn");
-            sv.textContent = "Änderungen speichern"; sv.classList.add("editMode");
-            document.getElementById("sickCancelBtn").style.display = "inline-block";
-            document.getElementById("sickDate").scrollIntoView({ behavior: "smooth", block: "center" });
-            renderSick();
-          }));
-          list.querySelectorAll(".del:not(.edit-btn)").forEach(btn => btn.addEventListener("click", () => {
-            if (!confirm("Krankheitstag vom " + fmtShort(btn.dataset.d) + " löschen?")) return;
-            sickDays = sickDays.filter(s => s.date !== btn.dataset.d); save();
-            if (sickEditDate === btn.dataset.d) resetSickForm();
-            renderAll();
-          }));
-        }
+        const eps = sickEpisodes().map(illnessStats);
+        const avgDur = eps.length ? (eps.reduce((t, x) => t + x.span, 0) / eps.length).toFixed(1).replace(".", ",") : "–";
+        document.getElementById("sickStatsRow").innerHTML = `
+          <div class="stat sick"><div class="stat-num">${sickDays.length}</div><div class="stat-lbl">Krankheitstage</div></div>
+          <div class="stat sick"><div class="stat-num">${eps.length}</div><div class="stat-lbl">Krankheiten</div></div>
+          <div class="stat sick"><div class="stat-num">${avgDur}</div><div class="stat-lbl">Ø Dauer (Tage)</div></div>`;
+
+        // Häufigste Symptome über alle Krankheitstage
+        const symAll = SYMPTOMS.map(x => [x, sickDays.filter(s => s.symptoms.includes(x)).length])
+          .filter(x => x[1]).sort((x, y) => y[1] - x[1]);
         const c = sickComparison();
         const box = document.getElementById("sickStats");
-        if (!c) { box.innerHTML = ""; return; }
-        box.innerHTML = `<div class="compare">
-          ${c.sickN
+        box.innerHTML = !sickDays.length ? "" : `<div class="compare">
+          ${symAll.length ? `Häufigste Symptome: ${symAll.slice(0, 4).map(x => esc(x[0]) + " (" + x[1] + "×)").join(", ")}<br>` : ""}
+          ${c && c.sickN
             ? `Kopfschmerz an <b>Krankheitstagen</b>: ${c.sickH} von ${c.sickN} (<b>${pct(c.sickH, c.sickN)}</b>)<br>`
             : "Noch keine selbst erfassten Krankheitstage für den Vergleich.<br>"}
-          Kopfschmerz an <b>gesunden Tagen</b>: ${c.healthyH} von ${c.healthyN} (<b>${pct(c.healthyH, c.healthyN)}</b>)
-          ${c.migr ? `<br><span style="color:#8b93a1">${c.migr} übernommene Tage nicht mitgezählt.</span>` : ""}
+          ${c ? `Kopfschmerz an <b>gesunden Tagen</b>: ${c.healthyH} von ${c.healthyN} (<b>${pct(c.healthyH, c.healthyN)}</b>)` : ""}
+          ${c && c.migr ? `<br><span style="color:#8b93a1">${c.migr} übernommene Tage nicht mitgezählt.</span>` : ""}
         </div>`;
+
+        document.getElementById("illDetails").style.display = eps.length ? "" : "none";
+        document.getElementById("illList").innerHTML = eps.slice().reverse().map(x => `
+          <div class="ill">
+            <div class="ill-head">${rangeTxt(x.a, x.b)} · ${x.span} Tag${x.span === 1 ? "" : "e"}${x.span > x.days ? " (" + x.days + " erfasst)" : ""}${x.migrated ? '<span class="tag-src">übernommen</span>' : ""}</div>
+            <div>${x.symList.length || x.others.length
+              ? esc(x.symList.map(([k, v]) => k + (x.days > 1 ? " (" + v + "×)" : "")).concat(x.others).join(", "))
+              : "–"}</div>
+            <div style="color:#9ca3af">🤕 Kopfschmerz an ${x.hDays} von ${x.days} Tag${x.days === 1 ? "" : "en"}${x.hEvents
+              ? " · Ø Stärke " + x.avgSev.toFixed(1).replace(".", ",") + " · " + x.tablets + " Tablette" + (x.tablets === 1 ? "" : "n") : ""}</div>
+          </div>`).join("");
       }
 
       function renderAll() { render(); renderSick(); }
@@ -779,24 +835,33 @@
             cur.push(txt(40, 812, "Kopfschmerz-Radar – Verlauf", true, 15));
             cur.push(txt(40, 794, "Erstellt am " + created + " · " + n + " Einträge · Ø Stärke " + avgSev +
               " · Ø Tabletten " + avgTabs + " · " + sickDays.length + " Krankheitstage", false, 9));
-            cur.push(txt(40, 780, "Bemerkungen: [krank] = Krankheitstag · Luftdruck 12 Uhr mit Änderung der letzten 12 h (Open-Meteo) · eigener Grund", false, 8));
+            cur.push(txt(40, 780, "Bemerkungen: [krank: Symptome] = Krankheitstag · Luftdruck 12 Uhr mit Änderung der letzten 12 h (Open-Meteo) · eigener Grund", false, 8));
             y = 752;
           }
           cur.push(headerOps(y));
           y -= LH + 6;
         }
         newPage();
-        entries.slice().reverse().forEach((e, idx) => {
+        // Zeilen: Kopfschmerz-Einträge und reine Krankheitstage, neueste zuerst
+        const rows = entries.map(e => ({ d: e.date, e })).concat(
+          sickDays.filter(s => !entries.some(e => e.date === s.date)).map(s => ({ d: s.date, e: null })))
+          .sort((a, b) => b.d.localeCompare(a.d));
+        rows.forEach(({ d, e }, idx) => {
           if (y < 70) newPage();
-          const wParts = [];
-          if (sickOn(e.date)) wParts.push("[krank]");
-          if (e.weather && e.weather.pressure != null) {
-            wParts.push(e.weather.pressure + " hPa" +
-              (e.weather.delta12 != null ? " (" + (e.weather.delta12 >= 0 ? "+" : "") + e.weather.delta12 + " hPa)" : ""));
+          const s = sickOn(d);
+          let row;
+          if (e) {
+            const wParts = [];
+            if (s) wParts.push("[krank: " + symText(s) + "]");
+            if (e.weather && e.weather.pressure != null) {
+              wParts.push(e.weather.pressure + " hPa" +
+                (e.weather.delta12 != null ? " (" + (e.weather.delta12 >= 0 ? "+" : "") + e.weather.delta12 + " hPa)" : ""));
+            }
+            if (e.reason) wParts.push(e.reason);
+            row = [cut(fmt(d), 18), cut(e.from + " - " + e.to, 25), String(e.severity), String(e.tablets), cut(wParts.join(" - "), 46)];
+          } else {
+            row = [cut(fmt(d), 18), "-", "-", "-", cut("[krank: " + symText(s) + "] kein Kopfschmerz", 46)];
           }
-          if (e.reason) wParts.push(e.reason);
-          const note = cut(wParts.join(" - "), 46);
-          const row = [cut(fmt(e.date), 18), cut(e.from + " - " + e.to, 25), String(e.severity), String(e.tablets), note];
           if (idx % 2 === 1) cur.push(`q 0.955 0.965 0.980 rg 40 ${(y - 4).toFixed(1)} 515 ${(LH + 2)} re f Q\n`);
           row.forEach((cell, i) => { cur.push(txt(X[i], y, cell)); });
           y -= LH;
@@ -967,7 +1032,7 @@
         kv("Medianer Abstand zwischen Ereignissen:", String(median).replace(".", ",") + " Tage");
         kv("Stärke Ø:", avgSev.toFixed(1).replace(".", ",") + " (Stärke 3: " + sevN[2] + "-mal)");
         kv("Tabletten:", tabsSum + " gesamt · Ø " + (tabsSum / E.length).toFixed(1).replace(".", ",") + " pro Ereignis");
-        kv("Krankheitstage erfasst:", sickDays.length + " (" + sickEps.length + " Phasen)");
+        kv("Krankheitstage erfasst:", sickDays.length + " (" + sickEps.length + " Krankheiten)");
 
         // Automatisch formulierte Befunde
         sec("2. Wichtigste Befunde");
@@ -1035,7 +1100,14 @@
         else {
           const own = sickDays.filter(s => s.source !== MIGRATED).length;
           kv("Krankheitstage gesamt:", sickDays.length + " (" + own + " direkt erfasst, " + (sickDays.length - own) + " übernommen)");
-          kv("Krankheitsphasen:", String(sickEps.length));
+          const ills = sickEps.map(illnessStats);
+          kv("Krankheiten (zusammengefasst):", ills.length + " \u00b7 \u00d8 Dauer " +
+            (ills.reduce((t, x) => t + x.span, 0) / ills.length).toFixed(1).replace(".", ",") + " Tage");
+          y -= 4; need(30); cur.push(txt(ML, y, "Einzelne Krankheiten", true, 9.5)); y -= 14;
+          ills.forEach(x => bullet(rangeTxt(x.a, x.b) + " (" + x.span + (x.span === 1 ? " Tag" : " Tage") + (x.span > x.days ? ", " + x.days + " erfasst" : "") + "): " +
+            (x.symList.map(k => k[0]).concat(x.others).join(", ") || "-") +
+            " \u00b7 Kopfschmerz an " + x.hDays + "/" + x.days + (x.days === 1 ? " Tag" : " Tagen") + (x.migrated ? " [\u00fcbernommen]" : "")));
+          y -= 4; need(30); cur.push(txt(ML, y, "Symptome (Anzahl Tage)", true, 9.5)); y -= 14;
           const symMax = Math.max(1, ...symCount.map(s => s[1]), otherCount) * 1.1;
           symCount.forEach(([s, v]) => { if (v) barRow(s, v, symMax, v + "x"); });
           if (otherCount) barRow("weitere (Freitext)", otherCount, symMax, otherCount + "x");
